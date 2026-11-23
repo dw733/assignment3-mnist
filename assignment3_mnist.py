@@ -64,7 +64,7 @@ from mlflow import MlflowClient
 from sklearn.model_selection import train_test_split
 
 SEED = 42
-TRACKING_MODE = "dagshub"
+TRACKING_MODE = os.environ.get("MNIST_TRACKING_MODE", "dagshub").strip().lower()
 REPO_OWNER = "dw733"
 REPO_NAME = "assignment3-mnist-mlflow"
 EXPERIMENT_NAME = "Assignment 3 MNIST"
