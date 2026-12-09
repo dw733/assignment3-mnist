@@ -1,57 +1,46 @@
-# MNIST Digit Classification
+# When a Digit Needs a Second Look
 
-I trained a neural network to recognize handwritten digits, then compared four training setups instead of relying on one score. I used TensorFlow and Keras for training and MLflow on DagsHub to track the settings, metrics, and saved models.
+I extended the MNIST experiment beyond a single accuracy score. The workbench compares four networks under the same training budget, investigates confident mistakes and measures what happens when the model requests human review.
 
-My selected model got **97.87% accuracy on 10,000 held-out test images** in the DagsHub run. I picked it using validation accuracy before I checked the test set.
+**Open [workbench.html](workbench.html) after downloading or cloning the repository.** It is self-contained and needs no server, login or CDN. Choose an input condition and actual digit to inspect the error gallery.
 
-## What I compared
+## The new comparison
 
-Every run used the same 48,000 training images and 12,000 validation images. I scaled each pixel to a value from 0 to 1.
+Every model uses 10 epochs, batch size 128 and the same 48,000 training images. The remaining original training images are split into 6,000 selection and 6,000 calibration images. The separate 10,000-image MNIST test set is evaluated after model selection.
 
-| Run | Hidden layers | Optimizer | Epochs | Final validation accuracy |
-| --- | --- | --- | ---: | ---: |
-| **Baseline** | 128 | Adam | 50 | **97.925%** |
-| Wider | 256 | Adam | 10 | 97.542% |
-| Deeper | 128 → 64 | Adam | 10 | 96.808% |
-| SGD | 128 | SGD | 10 | 97.242% |
+- Model family is selected by final selection accuracy, then loss.
+- The confidence threshold is chosen on calibration data to maximise acceptance while meeting a 1% calibration error target.
+- Clean and stress results do not change the selected family or threshold.
+- Equal epochs and batches do not imply equal compute; parameter counts and measured training times are recorded.
 
-The baseline had the highest final validation accuracy, but the wider model had lower validation loss. That stood out to me because two metrics can give different answers about which model is doing better. The baseline also had 50 epochs while the other runs had 10. I’d give them the same number of epochs if I wanted to compare just the architecture or optimizer.
+The recorded run selects **Wider 256**. Clean test accuracy is **97.82%**. At confidence threshold **0.9**, the policy accepts **95.29%** of test images with **0.619%** error among accepted images. Rotation stress raises accepted error above the calibration target; the workbench shows that failure.
 
-[Training script](assignment3_mnist.py) · [Experiment report](https://github.com/dw733/Ai-data-course-work/blob/main/mnist/Report.md) · [DagsHub project](https://dagshub.com/dw733/assignment3-mnist-mlflow)
+[Complete evidence](workbench_artifacts/evidence.json) · [Experiment code](workbench.py) · [Policy tests](test_workbench.py)
 
-## What the learning curves showed me
+## Reproduce it
 
-![Training and validation accuracy and loss over 50 epochs from the separate local baseline run](assets/tensorboard-learning-curves.png)
-
-This chart uses my **separate local baseline run**. I replayed the 50 saved epoch values as TensorBoard events and exported the curves. Training accuracy reached 100% while validation accuracy stayed around 98%. The training loss kept dropping while validation loss rose later in the run. I’d watch validation loss if I were choosing when to stop training.
-
-## Run it locally
-
-The training script uses 64-bit Python 3.10–3.12 and runs on the CPU. Set up an isolated environment and install the requirements.
+Use a separate Python 3.10–3.12 virtual environment for the TensorFlow dependencies.
 
 ```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS or Linux
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-workbench.txt
+python workbench.py --epochs 10
+python -m unittest test_workbench -v
 ```
 
-Choose the activation command for your OS. The first training run downloads MNIST.
+The first run downloads MNIST. All training and evaluation run locally. The report and evidence JSON are regenerated. The selected checkpoint is saved locally and excluded from Git.
 
-```powershell
-$env:MNIST_TRACKING_MODE = "local"
-python assignment3_mnist.py
-```
+## Why the errors matter
 
-On macOS or Linux, use `MNIST_TRACKING_MODE=local python assignment3_mnist.py`. Local runs save the MLflow database and results inside `assignment3_results/windows_cpu_local/`.
+The gallery shows selected high-confidence mistakes, not a representative random sample. The confusion matrix uses the full selected condition. Rotation, blur and reduced contrast retain the original labels but change input quality. Softmax confidence is not calibrated certainty, and the calibration target is not a future guarantee.
 
-To explore the chart in TensorBoard without retraining, run these commands and open `http://localhost:6006`.
+MNIST does not establish performance on work forms, maintenance records or other documents. It is an educational test bed for evaluation and review decisions.
 
-```bash
-python replay_tensorboard.py
-tensorboard --logdir tensorboard_logs
-```
+## Original coursework
 
-The [saved epoch values](assets/local-baseline-epochs.csv) come from the notebook’s training output, rounded as originally printed.
+The original [MLflow training script](assignment3_mnist.py), [coursework report](https://github.com/dw733/Ai-data-course-work/blob/main/mnist/Report.md) and [DagsHub runs](https://dagshub.com/dw733/assignment3-mnist-mlflow) are retained. Their 50-epoch baseline versus 10-epoch alternatives are historical runs, separate from the equal-budget workbench.
+
+The historical learning-curve image comes from a separate local baseline, not the new workbench.
+
+![Historical local-baseline learning curves](assets/tensorboard-learning-curves.png)
+
+[Walkthrough](docs/INTERVIEW_GUIDE.md). Implementation and documentation used AI assistance.

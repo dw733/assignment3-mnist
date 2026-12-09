@@ -2,3 +2,5 @@
 __pycache__/
 assignment3_results/
 tensorboard_logs/
+
+workbench_artifacts/*.keras
