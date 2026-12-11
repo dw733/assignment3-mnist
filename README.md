@@ -1,4 +1,6 @@
-# When a Digit Needs a Second Look
+# MNIST Classification and Confidence Evaluation
+
+[![Project checks](https://github.com/dw733/mnist-classification-evaluation/actions/workflows/workbench.yml/badge.svg)](https://github.com/dw733/mnist-classification-evaluation/actions/workflows/workbench.yml)
 
 I extended the MNIST experiment beyond a single accuracy score. The workbench compares four networks under the same training budget, investigates confident mistakes and measures what happens when the model requests human review.
 
@@ -37,10 +39,12 @@ MNIST does not establish performance on work forms, maintenance records or other
 
 ## Original coursework
 
-The original [MLflow training script](assignment3_mnist.py), [coursework report](https://github.com/dw733/Ai-data-course-work/blob/main/mnist/Report.md) and [DagsHub runs](https://dagshub.com/dw733/assignment3-mnist-mlflow) are retained. Their 50-epoch baseline versus 10-epoch alternatives are historical runs, separate from the equal-budget workbench.
+The original [MLflow training script](assignment3_mnist.py), [coursework report](docs/coursework-report.md) and [DagsHub runs](https://dagshub.com/dw733/assignment3-mnist-mlflow) are retained. Their 50-epoch baseline versus 10-epoch alternatives are historical runs, separate from the equal-budget workbench.
 
 The historical learning-curve image comes from a separate local baseline, not the new workbench.
 
 ![Historical local-baseline learning curves](assets/tensorboard-learning-curves.png)
 
 [Walkthrough](docs/INTERVIEW_GUIDE.md). Implementation and documentation used AI assistance.
+
+[Verification record](docs/VERIFICATION.md)
